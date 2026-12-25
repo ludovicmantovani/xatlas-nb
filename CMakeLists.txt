@@ -21,4 +21,16 @@ target_include_directories(xatlas PUBLIC ${XATLAS_DIR})
 # --- Python extension module
 nanobind_add_module(_core src/bindings/bindings.cpp)
 target_link_libraries(_core PRIVATE xatlas)
+target_compile_definitions(_core PRIVATE VERSION_INFO=${SKBUILD_PROJECT_VERSION})
 install(TARGETS _core DESTINATION ${SKBUILD_PROJECT_NAME})
+
+# --- Type stub for IDE completion
+set(STUB_FILE ${CMAKE_CURRENT_SOURCE_DIR}/src/xatlas_nb/_core.pyi)
+nanobind_add_stub(_core_stub
+    MODULE _core
+    OUTPUT ${STUB_FILE}
+    PYTHON_PATH $<TARGET_FILE_DIR:_core>
+    DEPENDS _core
+    PATTERN_FILE ${CMAKE_CURRENT_SOURCE_DIR}/stub_pattern.txt
+)
+install(FILES ${STUB_FILE} DESTINATION ${SKBUILD_PROJECT_NAME})
